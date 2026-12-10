@@ -4,24 +4,13 @@ ProNet برای فورواردکردن پورت TCP بین دو سرور لین�
 
 ## نصب و ساخت تونل
 
-این دستور را روی خودِ هر سرور لینوکسی اجرا کن. فایل و checksum از GitHub دانلود می‌شوند، سپس اسکریپت نصب و منوی ProNet باز می‌شود.
+روی هر دو سرور لینوکسی اجرا کن. نصب‌کننده فایل را از GitHub می‌گیرد و منوی ProNet را باز می‌کند.
 
 ```bash
-(
-  set -e
-  d=$(mktemp -d)
-  trap 'rm -rf -- "$d"' EXIT
-  cd "$d"
-  base=https://raw.githubusercontent.com/MaMMaD1999/pronet-tunnel/main
-  curl -fsSLo pronet.sh "$base/pronet.sh"
-  curl -fsSLo SHA256.txt "$base/SHA256.txt"
-  sha256sum -c SHA256.txt
-  sudo install -m 0755 pronet.sh /root/pronet.sh
-  sudo bash /root/pronet.sh
-)
+installer=$(curl -fsSL https://raw.githubusercontent.com/MaMMaD1999/pronet-tunnel/main/install.sh) && bash -c "$installer"
 ```
 
-برای اجرای دوبارهٔ منو روی همان سرور، `sudo bash /root/pronet.sh` بزن.
+برای دفعات بعد، فقط `pronet` بزن. برای کاربر غیر root، فرمان از sudo استفاده می‌کند. فایل `SHA256.txt` اثر انگشت عمومی فایل نصب است و نصب‌کننده آن را خودکار بررسی می‌کند.
 
 1. در ایران، گزینهٔ **۱ / Create a new tunnel** را بزن و نوع اتصال را انتخاب کن. در Direct سرور ایران اتصال فوروارد را آغاز می‌کند و در Reverse سرور خارج. برای GRE، پروتکل IP شمارهٔ ۴۷ باید در هر دو جهت عبور کند و در ساخت تونل جدید تغییر خودکار مسیر به TCP انجام نمی‌شود.
 2. پورت‌های مبدأ و مقصد را وارد کن. مثلاً `443=10443` پورت ۴۴۳ ایران را به پورت ۱۰۴۴۳ روی loopback سرور خارج می‌رساند. برای مقصد دیگر می‌توانی از `443=service.example.com:10443` استفاده کنی.

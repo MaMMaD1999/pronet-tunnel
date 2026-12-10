@@ -1,2 +1,3 @@
 pronet.sh text eol=lf
 SHA256.txt text eol=lf
+install.sh text eol=lf
