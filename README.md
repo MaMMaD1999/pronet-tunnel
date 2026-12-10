@@ -4,25 +4,24 @@ ProNet برای فورواردکردن پورت TCP بین دو سرور لین�
 
 ## نصب و ساخت تونل
 
-### نصب از لپ‌تاپ، بدون ورود به GitHub روی سرور
-
-فایل‌های `pronet.sh` و `SHA256.txt` را روی لپ‌تاپ از همین مخزن خصوصی بگیر. در PowerShell لپ‌تاپ، از پوشهٔ فایل‌ها، دستور زیر را برای هر دو سرور اجرا کن. مقدار نخست را با نام کاربر SSH و آدرس واقعی هر سرور عوض کن.
-
-```powershell
-$server = 'root@server.example.com'
-scp ./pronet.sh ./SHA256.txt "${server}:"
-if ($LASTEXITCODE -eq 0) {
-    ssh -t $server 'cd ~ && sha256sum -c SHA256.txt && sudo install -m 0755 pronet.sh /root/pronet.sh && sudo bash /root/pronet.sh'
-}
-```
-
-تنها احراز هویت SSH سرور لازم است. اگر فایل‌ها از قبل روی سرورند، از پوشهٔ آن‌ها اجرا کن:
+این دستور را روی خودِ هر سرور لینوکسی اجرا کن. فایل و checksum از GitHub دانلود می‌شوند، سپس اسکریپت نصب و منوی ProNet باز می‌شود.
 
 ```bash
-sha256sum -c SHA256.txt &&
-  sudo install -m 0755 pronet.sh /root/pronet.sh &&
+(
+  set -e
+  d=$(mktemp -d)
+  trap 'rm -rf -- "$d"' EXIT
+  cd "$d"
+  base=https://raw.githubusercontent.com/MaMMaD1999/pronet-tunnel/main
+  curl -fsSLo pronet.sh "$base/pronet.sh"
+  curl -fsSLo SHA256.txt "$base/SHA256.txt"
+  sha256sum -c SHA256.txt
+  sudo install -m 0755 pronet.sh /root/pronet.sh
   sudo bash /root/pronet.sh
+)
 ```
+
+برای اجرای دوبارهٔ منو روی همان سرور، `sudo bash /root/pronet.sh` بزن.
 
 1. در ایران، گزینهٔ **۱ / Create a new tunnel** را بزن و نوع اتصال را انتخاب کن. در Direct سرور ایران اتصال فوروارد را آغاز می‌کند و در Reverse سرور خارج. برای GRE، پروتکل IP شمارهٔ ۴۷ باید در هر دو جهت عبور کند و در ساخت تونل جدید تغییر خودکار مسیر به TCP انجام نمی‌شود.
 2. پورت‌های مبدأ و مقصد را وارد کن. مثلاً `443=10443` پورت ۴۴۳ ایران را به پورت ۱۰۴۴۳ روی loopback سرور خارج می‌رساند. برای مقصد دیگر می‌توانی از `443=service.example.com:10443` استفاده کنی.
